@@ -36,7 +36,8 @@ switch ($uri) {
     case '/logout':
         (new AuthController())->logout();
         break;
-
+    case '/usuarios/profile': (new UsuarioController())->profile(); break;
+    case '/usuarios/atualizar-senha': (new UsuarioController())->atualizarSenha(); break;
     // --- PORTAL DO MOTORISTA (Apenas Motorista e Admin) ---
     case '/portal-motorista':
     case '/portal-motorista/historico':

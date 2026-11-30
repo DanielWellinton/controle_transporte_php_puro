@@ -68,4 +68,39 @@ class Usuario extends Model
     {
         $this->dataNascimento = $dataNascimento;
     }
+
+    public function __construct(
+        ?int $id = null,
+        string $nome = '',
+        string $email = '',
+        ?string $telefone = null,
+        ?\DateTime $dataNascimento = null,
+        string $senha = ''
+    ) {
+        $this->id = $id;
+        $this->nome = $nome;
+        $this->email = $email;
+        $this->telefone = $telefone;
+        $this->dataNascimento = $dataNascimento;
+        $this->senha = $senha;
+    }
+
+    public static function fromArray(array $dados): self
+    {
+        $dataNascimento = null;
+        if (!empty($dados['data_nascimento'])) {
+            $dataNascimento = $dados['data_nascimento'] instanceof \DateTime
+                ? $dados['data_nascimento']
+                : new \DateTime((string) $dados['data_nascimento']);
+        }
+
+        return new self(
+            id: isset($dados['id']) ? (int) $dados['id'] : null,
+            nome: (string) ($dados['nome'] ?? ''),
+            email: (string) ($dados['email'] ?? ''),
+            telefone: isset($dados['telefone']) ? (string) $dados['telefone'] : null,
+            dataNascimento: $dataNascimento,
+            senha: (string) ($dados['senha'] ?? ''),
+        );
+    }
 }

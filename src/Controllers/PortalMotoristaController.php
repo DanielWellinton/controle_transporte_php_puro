@@ -19,9 +19,9 @@ class PortalMotoristaController
     private function getUsuarioAtual(): array
     {
         return [
-            'id' => $_SESSION['usuario_id'] ?? 0,
-            'is_admin' => in_array('Administrador', $_SESSION['user_roles'] ?? []),
-            'role' => (in_array('Motorista', $_SESSION['user_roles'] ?? [])) ? 'motorista' : ''
+            'id' => $_SESSION['usuario']['id'] ?? 0,
+            'is_admin' => in_array('Administrador', $_SESSION['usuario']['papeis'] ?? []),
+            'role' => (in_array('Motorista', $_SESSION['usuario']['papeis'] ?? [])) ? 'motorista' : ''
         ];
     }
 

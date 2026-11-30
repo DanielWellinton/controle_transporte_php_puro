@@ -15,7 +15,7 @@ class PassageiroController
 
     public function index(): void
     {
-        $userId = $_SESSION['usuario_id'];
+        $userId = $_SESSION['usuario']['id'];
 
         $search = $_GET['search'] ?? null;
         $dataInicio = $_GET['data_inicio'] ?? null;
@@ -32,7 +32,7 @@ class PassageiroController
 
     public function selecionarPontos(): void
     {
-        $userId = $_SESSION['usuario_id'];
+        $userId = $_SESSION['usuario']['id'];
         $viagemId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
         try {
@@ -52,7 +52,7 @@ class PassageiroController
 
     public function salvarPontos(): void
     {
-        $userId = $_SESSION['usuario_id'];
+        $userId = $_SESSION['usuario']['id'];
         $viagemId = isset($_POST['viagem_id']) ? (int) $_POST['viagem_id'] : 0;
 
         try {
@@ -75,7 +75,7 @@ class PassageiroController
 
     public function cancelar(): void
     {
-        $userId = $_SESSION['usuario_id'];
+        $userId = $_SESSION['usuario']['id'];
         $viagemId = isset($_POST['id']) || isset($_GET['id']) ? (int) ($_POST['id'] ?? $_GET['id']) : 0;
 
         try {
@@ -93,7 +93,7 @@ class PassageiroController
 
     public function historico(): void
     {
-        $userId = $_SESSION['usuario_id'];
+        $userId = $_SESSION['usuario']['id'];
 
         $search = $_GET['search'] ?? null;
         $dataInicio = $_GET['data_inicio'] ?? null;

@@ -217,21 +217,6 @@ class UsuarioRepository
         return $stmt->execute(['id' => $id]);
     }
 
-    public function verificarCredenciais(string $email, string $senha): ?array
-    {
-        $usuario = $this->findByEmail($email);
-        if (!$usuario) {
-            return null;
-        }
-
-        // Valida combinando a senha inserida com o salt guardado na base de dados
-        if (password_verify($senha . $usuario['salt'], $usuario['senha'])) {
-            return $usuario;
-        }
-
-        return null;
-    }
-
     public function autocompleteMotoristas(string $term, ?int $currentUsuarioId = null): array
     {
         $sql = "SELECT u.id, u.nome, u.email FROM usuario u

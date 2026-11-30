@@ -11,7 +11,7 @@ class AuthMiddleware
         }
 
         // 1. Se já existe uma sessão ativa com o ID do usuário, o acesso é liberado imediatamente
-        if (!empty($_SESSION['usuario_id'])) {
+        if (!empty($_SESSION['usuario']['id'])) {
             return;
         }
 
@@ -35,17 +35,17 @@ class AuthMiddleware
         }
 
         // Restaura os dados na sessão a partir do token válido
-        $_SESSION['usuario_id'] = $dadosUsuario['id'] ?? $dadosUsuario['usuario_id'] ?? $dadosUsuario['sub'] ?? null;
+        $_SESSION['usuario']['id'] = $dadosUsuario['id'] ?? $dadosUsuario['usuario_id'] ?? $dadosUsuario['sub'] ?? null;
         $_SESSION['usuario'] = $dadosUsuario;
 
-        if (empty($_SESSION['usuario_id'])) {
+        if (empty($_SESSION['usuario']['id'])) {
             self::falharAcesso();
         }
     }
 
     private static function falharAcesso(): void
     {
-        unset($_SESSION['usuario'], $_SESSION['usuario_id']);
+        unset($_SESSION['usuario']);
 
         if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             header('Content-Type: application/json', true, 401);

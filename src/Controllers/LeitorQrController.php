@@ -37,7 +37,7 @@ class LeitorQrController
             $codigoQr = basename(parse_url($codigoQr, PHP_URL_PATH));
         }
 
-        $usuarioId = $_SESSION['usuario_id'] ?? null;
+        $usuarioId = $_SESSION['usuario']['id'] ?? null;
         if (!$usuarioId) {
             echo json_encode([
                 'success' => false,

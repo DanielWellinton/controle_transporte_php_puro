@@ -97,7 +97,7 @@ class UsuarioController
     public function destroy(): void
     {
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-        $usuarioLogadoId = $_SESSION['usuario_id'] ?? 0;
+        $usuarioLogadoId = $_SESSION['usuario']['id'] ?? 0;
 
         try {
             $this->usuarioService->excluir($id, $usuarioLogadoId);
@@ -122,5 +122,59 @@ class UsuarioController
         $usuarios = $this->usuarioService->autocompleteMotoristas($term, $currentUsuarioId);
         echo json_encode($usuarios);
         exit;
+    }
+
+    public function profile(): void
+    {
+        $id = isset($_SESSION['usuario']['id']) ? (int) $_SESSION['usuario']['id'] : 0;
+        $usuario = $this->usuarioService->buscarPorId($id);
+
+        if (!$usuario) {
+            $_SESSION['error'] = 'Usuário não encontrado.';
+            header('Location: /errors/403');
+            exit;
+        }
+
+        view('usuarios.profile', [
+            'usuario' => $usuario,
+        ]);
+        if (isset($_SESSION['profile-updated'])) unset($_SESSION['profile-updated']);
+        if (isset($_SESSION['password-updated'])) unset($_SESSION['password-updated']);
+    }
+
+    public function atualizarPerfil()
+    {
+        $id = $_SESSION['usuario']['id'];
+        $papeis = $this->usuarioRepository->getPapeisPorUsuarioId($id);
+        $papeisUsuario = array_column($papeis, 'id');
+
+        try {
+            $this->usuarioService->atualizar($id, $_POST, $papeisUsuario);
+            $_SESSION['success'] = 'Perfil atualizado com sucesso!';
+            $_SESSION['profile-updated'] = true;
+        } catch (\InvalidArgumentException $e) {
+            $_SESSION['error'] = $e->getMessage();
+        } catch (\Exception $e) {
+            $_SESSION['error'] = 'Erro ao atualizar perfil.';
+        }
+        header('Location: /usuarios/profile');
+    }
+
+    public function atualizarSenha()
+    {
+        $email = $_SESSION['usuario']['email'];
+        $senhaAtual = $_POST['senha_atual'];
+        $senha = $_POST['senha'];
+        $senhaConfirmacao = $_POST['senha_confirmation'];
+        
+        try {
+            $this->usuarioService->atualizarSenha($email, $senhaAtual, $senha, $senhaConfirmacao);
+            $_SESSION['success'] = 'Senha atualizada com sucesso!';
+            $_SESSION['password-updated'] = true;
+        } catch (\Exception $e) {
+            unset($_SESSION['password-updated']);
+            $_SESSION['error'] = $e->getMessage();
+        }
+        header('Location: /usuarios/profile');
     }
 }

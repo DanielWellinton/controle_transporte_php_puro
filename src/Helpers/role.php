@@ -2,7 +2,7 @@
 
 if (!function_exists('has_role')) {
     function has_role(string|array $roles): bool {
-        $userRoles = $_SESSION['user_roles'] ?? [];
+        $userRoles = $_SESSION['usuario']['papeis'] ?? [];
         
         if (is_string($roles)) {
             return in_array($roles, $userRoles);

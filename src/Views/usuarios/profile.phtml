@@ -1,0 +1,38 @@
+<?php
+$title = 'Meu Perfil';
+$headerTitle = 'Meu Perfil';
+
+// Variáveis esperadas do Controller (ex.: $usuario, $erros, $status)
+$usuario = $usuario ?? [];
+$erros = $erros ?? [];
+$status = $status ?? '';
+?>
+
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-slate-900">Meu Perfil</h1>
+        <a href="/dashboard" class="text-sm font-medium text-slate-500 hover:text-slate-800">Voltar</a>
+    </div>
+
+    <?php if (!empty($status)): ?>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-medium text-emerald-800">
+            <?= htmlspecialchars($status) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($erros)): ?>
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800 space-y-1">
+            <p class="font-semibold">Verifique os campos abaixo:</p>
+            <ul class="list-disc list-inside">
+                <?php foreach ($erros as $erro): ?>
+                    <li><?= htmlspecialchars($erro) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php require __DIR__ . '/partials/update-profile-information-form.phtml'; ?>
+
+    <?php require __DIR__ . '/partials/update-password-form.phtml'; ?>
+
+</div>

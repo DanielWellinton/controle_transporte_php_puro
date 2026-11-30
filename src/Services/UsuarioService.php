@@ -37,13 +37,8 @@ class UsuarioService
             throw new \InvalidArgumentException('Preencha todos os campos obrigatórios.');
         }
 
-        if ($senha !== $senhaConfirmacao) {
-            throw new \InvalidArgumentException('As senhas não coincidem.');
-        }
-
-        if ($this->usuarioRepository->findByEmail($email)) {
-            throw new \InvalidArgumentException('Este e-mail já está cadastrado.');
-        }
+        $this->validacaoSenha($senha, $senhaConfirmacao);
+        $this->validacaoEmailUnico($email);
 
         $dadosCriacao = [
             'nome' => $nome,
@@ -58,6 +53,7 @@ class UsuarioService
 
     public function atualizar(int $id, array $dados, array $papeisIds = []): void
     {
+        $usuario = $this->buscarPorId($id);
         $nome = trim($dados['nome'] ?? '');
         $email = trim($dados['email'] ?? '');
         $senha = $dados['senha'] ?? '';
@@ -67,15 +63,8 @@ class UsuarioService
             throw new \InvalidArgumentException('Dados inválidos para atualização.');
         }
 
-        if (!empty($senha) && $senha !== $senhaConfirmacao) {
-            throw new \InvalidArgumentException('As senhas não coincidem.');
-        }
-
-        // Verifica se o e-mail já pertence a outro usuário
-        $usuarioExistente = $this->usuarioRepository->findByEmail($email);
-        if ($usuarioExistente && (int)$usuarioExistente['id'] !== $id) {
-            throw new \InvalidArgumentException('Este e-mail já está em uso por outro usuário.');
-        }
+        $this->validacaoSenha($senha, $senhaConfirmacao);
+        $this->validacaoEmailUnico($email, $id);
 
         $dadosAtualizacao = [
             'nome' => $nome,
@@ -108,5 +97,57 @@ class UsuarioService
         }
 
         return $this->usuarioRepository->autocompleteMotoristas($term, $currentUsuarioId);
+    }
+
+    private function validacaoSenha(string $senha, string $senhaConfirmacao): void
+    {
+        if (empty($senha)){
+            throw new \InvalidArgumentException('Preencha todos os campos obrigatórios.');            
+        }
+        if ($senha !== $senhaConfirmacao) {
+            throw new \InvalidArgumentException('As senhas não coincidem.');
+        }
+    }
+
+    private function validacaoEmailUnico(string $email, ?int $id = null): void
+    {
+        $usuarioExistente = $this->usuarioRepository->findByEmail($email);
+        if ($usuarioExistente) {
+            if (is_null($id)) {
+                throw new \InvalidArgumentException('Este e-mail já está cadastrado.');
+            } elseif ($id !== $usuarioExistente['id']) {
+                throw new \InvalidArgumentException('Este e-mail já está em uso por outro usuário.');
+            }
+        }
+    }
+
+    public function atualizarSenha(string $email, string $senhaAtual, string $senha, string $senhaConfirmacao): void
+    {
+        $usuarioVerificado = $this->verificarCredenciais($email, $senhaAtual);
+        if (is_null($usuarioVerificado))
+        {
+            throw new \InvalidArgumentException('Senha incorreta para atualização.');
+        }
+        $this->validacaoSenha($senha, $senhaConfirmacao);
+        $usuarioVerificado['senha'] = $senha;
+        $usuarioVerificado['senha_confirmation'] = $senha;
+        $papeis = $this->usuarioRepository->getPapeisPorUsuarioId($usuarioVerificado['id']);
+        $papeisIds = array_column($papeis, 'id');
+        $this->atualizar($usuarioVerificado['id'], $usuarioVerificado, $papeisIds);
+    }
+
+    public function verificarCredenciais(string $email, string $senha): ?array
+    {
+        $usuario = $this->usuarioRepository->findByEmail($email);
+        if (!$usuario) {
+            return null;
+        }
+
+        // Valida combinando a senha inserida com o salt guardado na base de dados
+        if (password_verify($senha . $usuario['salt'], $usuario['senha'])) {
+            return $usuario;
+        }
+
+        return null;
     }
 }

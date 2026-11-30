@@ -11,7 +11,7 @@ class RoleMiddleware
         // Garante que está autenticado primeiro
         AuthMiddleware::handle();
 
-        $usuarioId = $_SESSION['usuario_id'] ?? 0;
+        $usuarioId = $_SESSION['usuario']['id'] ?? 0;
         
         if (empty($usuarioId)) {
             header('Location: /login');

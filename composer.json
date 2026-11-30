@@ -7,14 +7,7 @@
     },
     "autoload": {
         "classmap": [
-            "src/Helpers/",
-            "src/Controllers/",
-            "src/Models/",
-            "src/Repositories/",
-            "src/Middleware/",
-            "src/Services/",
-            "src/Config/",
-            "database/seeds/"
+            "src/"
         ],
         "files": [
             "src/Helpers/view.php",

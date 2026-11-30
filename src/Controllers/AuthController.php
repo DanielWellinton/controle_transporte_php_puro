@@ -16,7 +16,7 @@ class AuthController
 
     public function showLogin(): void
     {
-        if (isset($_SESSION['usuario_id']) && isset($_COOKIE['auth_token'])) {
+        if (isset($_SESSION['usuario']['id']) && isset($_COOKIE['auth_token'])) {
             if (isset($_COOKIE['auth_token']) && JwtService::validarToken($_COOKIE['auth_token'])) {
                 header('Location: /dashboard');
                 exit;
@@ -44,15 +44,7 @@ class AuthController
             ]);
 
             // Guarda dados essenciais na sessão (padronizado com AuthMiddleware)
-            $_SESSION['usuario_id'] = $resultado['usuario']['id'];
-            $_SESSION['usuario'] = [
-                'id' => $resultado['usuario']['id'],
-                'nome' => $resultado['usuario']['nome'],
-                'email' => $resultado['usuario']['email'],
-                'papeis' => $resultado['papeis']
-            ];
-            $_SESSION['user_name'] = $resultado['usuario']['nome'];
-            $_SESSION['user_roles'] = $resultado['papeis'];
+            $_SESSION['usuario'] = $resultado['usuario'];
 
             header('Location: /dashboard');
             exit;
@@ -78,7 +70,7 @@ class AuthController
 
     public function showRegister(): void
     {
-        if (isset($_SESSION['usuario_id'])) {
+        if (isset($_SESSION['usuario']['id'])) {
             header('Location: /dashboard');
             exit;
         }

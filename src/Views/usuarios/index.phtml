@@ -13,7 +13,7 @@ $searchQuery = $_GET['search'] ?? '';
 $papelIdQuery = $_GET['papel_id'] ?? '';
 $temFiltros = !empty($searchQuery) || !empty($papelIdQuery);
 
-$usuarioLogadoId = $_SESSION['usuario_id'] ?? 0;
+$usuarioLogadoId = $_SESSION['usuario']['id'] ?? 0;
 $listaPapeis = $papeis ?? [];
 ?>
 

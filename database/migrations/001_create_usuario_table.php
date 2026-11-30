@@ -10,7 +10,7 @@ class CreateUsuarioTable
             email VARCHAR(150) NOT NULL UNIQUE,
             senha VARCHAR(255) NOT NULL,
             salt VARCHAR(255) NOT NULL,
-            telefone VARCHAR(20) DEFAULT NULL,
+            telefone VARCHAR(20) NOT NULL,
             data_nascimento DATE NOT NULL,
             criado_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             atualizado_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
