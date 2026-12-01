@@ -1,5 +1,9 @@
 <?php
 
+namespace Repositories;
+use PDO;
+use Models\Migracao;
+
 class MigracaoRepository
 {
     private PDO $pdo;

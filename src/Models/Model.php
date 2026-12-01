@@ -1,5 +1,8 @@
 <?php
 
+namespace Models;
+use DateTime;
+
 abstract class Model
 {
     protected ?DateTime $criado_at = null;

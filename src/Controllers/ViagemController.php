@@ -1,6 +1,9 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\ViagemService;
+use Repositories\ViagemRepository;
 
 class ViagemController
 {

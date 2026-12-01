@@ -1,12 +1,13 @@
 <?php
 
 namespace Services;
+use Repositories\PontoDeParadaRepository;
 
 class PontoDeParadaService
 {
-    private \PontoDeParadaRepository $repository;
+    private PontoDeParadaRepository $repository;
 
-    public function __construct(\PontoDeParadaRepository $repository)
+    public function __construct(PontoDeParadaRepository $repository)
     {
         $this->repository = $repository;
     }

@@ -1,6 +1,9 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\PontoDeParadaService;
+use Repositories\PontoDeParadaRepository;
 
 class PontoDeParadaController
 {

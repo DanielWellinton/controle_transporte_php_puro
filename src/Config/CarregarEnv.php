@@ -1,5 +1,7 @@
 <?php
 
+namespace Config;
+
 class CarregarEnv {
     public function __construct()
     {

@@ -2,11 +2,14 @@
 
 namespace Services;
 
+use Models\Usuario;
+use Repositories\UsuarioRepository;
+
 class UsuarioService
 {
-    private \UsuarioRepository $usuarioRepository;
+    private UsuarioRepository $usuarioRepository;
 
-    public function __construct(\UsuarioRepository $usuarioRepository)
+    public function __construct(UsuarioRepository $usuarioRepository)
     {
         $this->usuarioRepository = $usuarioRepository;
     }
@@ -16,12 +19,7 @@ class UsuarioService
         return $this->usuarioRepository->paginate($limite, $pagina, $search, $papelId);
     }
 
-    public function listarPapeisAtivos(): array
-    {
-        return $this->usuarioRepository->getAllPapeisAtivos();
-    }
-
-    public function buscarPorId(int $id): ?array
+    public function buscarPorId(int $id): ?Usuario
     {
         return $this->usuarioRepository->findById($id);
     }
@@ -53,7 +51,6 @@ class UsuarioService
 
     public function atualizar(int $id, array $dados, array $papeisIds = []): void
     {
-        $usuario = $this->buscarPorId($id);
         $nome = trim($dados['nome'] ?? '');
         $email = trim($dados['email'] ?? '');
         $senha = $dados['senha'] ?? '';
@@ -63,7 +60,7 @@ class UsuarioService
             throw new \InvalidArgumentException('Dados inválidos para atualização.');
         }
 
-        $this->validacaoSenha($senha, $senhaConfirmacao);
+        $this->validacaoSenha($senha, $senhaConfirmacao, false);
         $this->validacaoEmailUnico($email, $id);
 
         $dadosAtualizacao = [
@@ -99,9 +96,9 @@ class UsuarioService
         return $this->usuarioRepository->autocompleteMotoristas($term, $currentUsuarioId);
     }
 
-    private function validacaoSenha(string $senha, string $senhaConfirmacao): void
+    private function validacaoSenha(string $senha, string $senhaConfirmacao, bool $obrigatorio = true): void
     {
-        if (empty($senha)){
+        if ($obrigatorio && empty($senha)){
             throw new \InvalidArgumentException('Preencha todos os campos obrigatórios.');            
         }
         if ($senha !== $senhaConfirmacao) {
@@ -115,7 +112,7 @@ class UsuarioService
         if ($usuarioExistente) {
             if (is_null($id)) {
                 throw new \InvalidArgumentException('Este e-mail já está cadastrado.');
-            } elseif ($id !== $usuarioExistente['id']) {
+            } elseif ($id !== $usuarioExistente->getId()) {
                 throw new \InvalidArgumentException('Este e-mail já está em uso por outro usuário.');
             }
         }
@@ -129,14 +126,13 @@ class UsuarioService
             throw new \InvalidArgumentException('Senha incorreta para atualização.');
         }
         $this->validacaoSenha($senha, $senhaConfirmacao);
-        $usuarioVerificado['senha'] = $senha;
-        $usuarioVerificado['senha_confirmation'] = $senha;
-        $papeis = $this->usuarioRepository->getPapeisPorUsuarioId($usuarioVerificado['id']);
+        $usuarioVerificado->setSenha($senha);
+        $papeis = $usuarioVerificado->getPapeisAtivos();
         $papeisIds = array_column($papeis, 'id');
-        $this->atualizar($usuarioVerificado['id'], $usuarioVerificado, $papeisIds);
+        $this->usuarioRepository->update($usuarioVerificado->getId(), $usuarioVerificado->toArray(true), $papeisIds);
     }
 
-    public function verificarCredenciais(string $email, string $senha): ?array
+    public function verificarCredenciais(string $email, string $senha): ?Usuario
     {
         $usuario = $this->usuarioRepository->findByEmail($email);
         if (!$usuario) {
@@ -144,7 +140,7 @@ class UsuarioService
         }
 
         // Valida combinando a senha inserida com o salt guardado na base de dados
-        if (password_verify($senha . $usuario['salt'], $usuario['senha'])) {
+        if (password_verify($senha . $usuario->getSalt(), $usuario->getSenha())) {
             return $usuario;
         }
 

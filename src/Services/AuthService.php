@@ -4,7 +4,7 @@ namespace Services;
 
 use Traits\Papel;
 use Services\UsuarioService;
-use UsuarioRepository;
+use Repositories\UsuarioRepository;
 use PDO;
 class AuthService
 {
@@ -35,15 +35,15 @@ class AuthService
         }
 
         // Busca os papéis ativos do utilizador
-        $stmtPapeis = $this->usuarioRepository->getPapeisPorUsuarioId($usuario['id']);
-        $papeis = $stmtPapeis;
+        // $stmtPapeis = $this->usuarioRepository->getPapeisPorUsuarioId($usuario->getId());
+        // $papeis = $stmtPapeis;
 
         // Dados para o payload do JWT
         $dadosPayload = [
-            'id' => $usuario['id'],
-            'nome' => $usuario['nome'],
-            'email' => $usuario['email'],
-            'papeis' => $papeis
+            'id' => $usuario->getId(),
+            'nome' => $usuario->getNome(),
+            'email' => $usuario->getEmail(),
+            'papeis' => $usuario->getPapeisAtivos()
         ];
 
         $jwtToken = JwtService::gerarToken($dadosPayload);

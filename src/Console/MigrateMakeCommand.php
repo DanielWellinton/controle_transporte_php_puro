@@ -1,5 +1,7 @@
 <?php
 
+namespace Console;
+
 class MigrateMakeCommand implements CommandInterface
 {
     public function getName(): string

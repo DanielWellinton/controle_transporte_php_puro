@@ -1,12 +1,12 @@
 <?php
 
 namespace Services;
-
+use Repositories\MotoristaRepository;
 class MotoristaService
 {
-    private \MotoristaRepository $motoristaRepository;
+    private MotoristaRepository $motoristaRepository;
 
-    public function __construct(\MotoristaRepository $motoristaRepository)
+    public function __construct(MotoristaRepository $motoristaRepository)
     {
         $this->motoristaRepository = $motoristaRepository;
     }

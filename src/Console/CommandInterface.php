@@ -1,5 +1,7 @@
 <?php
 
+namespace Console;
+
 interface CommandInterface
 {
     public function getName(): string;

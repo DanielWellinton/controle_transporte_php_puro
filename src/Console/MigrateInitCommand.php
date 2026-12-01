@@ -1,5 +1,9 @@
 <?php
 
+namespace Console;
+use Config\Database;
+use Repositories\MigracaoRepository;
+
 class MigrateInitCommand implements CommandInterface
 {
     public function getName(): string

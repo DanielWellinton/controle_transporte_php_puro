@@ -1,12 +1,10 @@
 <?php
-$idUsuario = $usuario['id'] ?? '';
-$nomeUsuario = $usuario['nome'] ?? $usuario['name'] ?? '';
-$emailUsuario = $usuario['email'] ?? '';
-$telefoneUsuario = $usuario['telefone'] ?? '';
-$dataNascimentoUsuario = !empty($usuario['data_nascimento'])
-    ? date('Y-m-d', strtotime($usuario['data_nascimento']))
-    : '';
-$emailVerificado = !empty($usuario['email_verified_at']);
+/** @var \Models\Usuario|null $usuario */
+$idUsuario = $usuario->getId() ?? '';
+$nomeUsuario = $usuario->getNome() ?? '';
+$emailUsuario = $usuario->getEmail() ?? '';
+$telefoneUsuario = $usuario->getTelefone() ?? '';
+$dataNascimentoUsuario = $dataNascimentoUsuario = $usuario?->getDataNascimento()?->format('Y-m-d') ?? '';
 $statusPerfil = $_SESSION['profile-updated'] ?? false;
 ?>
 
@@ -18,7 +16,7 @@ $statusPerfil = $_SESSION['profile-updated'] ?? false;
         </p>
     </div>
 
-    <form action="/usuarios/update<?= $idUsuario ? '?id=' . urlencode((string) $idUsuario) : '' ?>" method="POST" class="space-y-5">
+    <form action="/usuarios/atualizar-perfil<?= $idUsuario ? '?id=' . urlencode((string) $idUsuario) : '' ?>" method="POST" class="space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome</label>

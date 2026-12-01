@@ -1,5 +1,7 @@
 <?php
 
+namespace Models;
+
 class Migracao extends Model
 {
     private int $id;

@@ -1,13 +1,16 @@
-<?php 
+<?php
 $title = 'Editar Usuário';
 $headerTitle = 'Editar Usuário';
 
-// Extração segura dos dados do usuário injetados pelo Controller
-$idUsuario = $usuario['id'] ?? '';
-$nomeUsuario = $usuario['nome'] ?? $usuario['nome'] ?? '';
-$emailUsuario = $usuario['email'] ?? '';
-$telefoneUsuario = $usuario['telefone'] ?? '';
-$dataNascimentoUsuario = isset($usuario['data_nascimento']) && $usuario['data_nascimento'] ? date('Y-m-d', strtotime($usuario['data_nascimento'])) : '';
+/** @var \Models\Usuario|null $usuario */
+/** @var array<int, \Models\Papel> $papeis */
+/** @var array<int, int> $papeisUsuario */
+
+$idUsuario = $usuario?->getId() ?? '';
+$nomeUsuario = $usuario?->getNome() ?? '';
+$emailUsuario = $usuario?->getEmail() ?? '';
+$telefoneUsuario = $usuario?->getTelefone() ?? '';
+$dataNascimentoUsuario = $usuario?->getDataNascimento()?->format('Y-m-d') ?? '';
 
 $listaPapeis = $papeis ?? [];
 $papeisAtuaisUsuario = $papeisUsuario ?? [];
@@ -19,7 +22,7 @@ $papeisAtuaisUsuario = $papeisUsuario ?? [];
         <a href="/usuarios" class="text-sm font-medium text-slate-500 hover:text-slate-800">Voltar</a>
     </div>
 
-    <form action="/usuarios/update?id=<?= $idUsuario ?>" method="POST" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+    <form action="/usuarios/update?id=<?= htmlspecialchars((string) $idUsuario) ?>" method="POST" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -58,14 +61,14 @@ $papeisAtuaisUsuario = $papeisUsuario ?? [];
         <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase mb-2">Papéis / Permissões</label>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <?php foreach($listaPapeis as $papel): ?>
-                    <?php 
-                    $papelId = $papel['id'];
-                    $papelDescricao = $papel['descricao'] ?? $papel['nome'];
-                    $isChecked = in_array($papelId, $papeisAtuaisUsuario);
+                <?php foreach ($listaPapeis as $papel): ?>
+                    <?php
+                    $papelId = $papel->getId();
+                    $papelDescricao = $papel->getDescricao() ?? '';
+                    $isChecked = in_array($papelId, $papeisAtuaisUsuario, true);
                     ?>
                     <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
-                        <input type="checkbox" name="papeis[]" value="<?= $papelId ?>" <?= $isChecked ? 'checked' : '' ?> class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                        <input type="checkbox" name="papeis[]" value="<?= htmlspecialchars((string) $papelId) ?>" <?= $isChecked ? 'checked' : '' ?> class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
                         <span class="text-sm font-medium text-slate-800"><?= htmlspecialchars($papelDescricao) ?></span>
                     </label>
                 <?php endforeach; ?>

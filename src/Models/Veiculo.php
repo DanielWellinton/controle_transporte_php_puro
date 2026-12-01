@@ -1,5 +1,7 @@
 <?php
 
+namespace Models;
+
 class Veiculo extends Model
 {
     private int $id;

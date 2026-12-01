@@ -6,6 +6,8 @@ services:
     container_name: php_app
     volumes:
       - ./:/var/www/html
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - .env
 

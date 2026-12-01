@@ -1,12 +1,13 @@
 <?php
 
 namespace Services;
+use Repositories\PortalMotoristaRepository;
 
 class PortalMotoristaService
 {
-    private \PortalMotoristaRepository $repository;
+    private PortalMotoristaRepository $repository;
 
-    public function __construct(\PortalMotoristaRepository $repository)
+    public function __construct(PortalMotoristaRepository $repository)
     {
         $this->repository = $repository;
     }
@@ -14,7 +15,7 @@ class PortalMotoristaService
     public function verificarMotorista(array $user): array
     {
         // Verifica papel de motorista ou administrador
-        if (($user['role'] ?? '') !== 'motorista' && !($user['is_admin'] ?? false)) {
+        if (!$user['role'] && !$user['is_admin']) {
             throw new \RuntimeException("Usuário não possui o papel de motorista.", 403);
         }
 

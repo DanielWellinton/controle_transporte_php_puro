@@ -1,6 +1,9 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\PassageiroService;
+use Repositories\PassageiroRepository;
 
 class PassageiroController
 {

@@ -1,5 +1,10 @@
 <?php
 
+namespace Console;
+use PDO;
+use Config\Database;
+use Repositories\MigracaoRepository;
+
 class MigrateListCommand implements CommandInterface
 {
     public function getName(): string

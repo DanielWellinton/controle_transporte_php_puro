@@ -1,5 +1,7 @@
 <?php
 
+namespace Models;
+
 class PontoDeParada extends Model
 {
     private int $id;

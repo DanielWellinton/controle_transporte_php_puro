@@ -1,6 +1,9 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\RotaService;
+use Repositories\RotaRepository;
 
 class RotaController
 {

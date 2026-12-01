@@ -1,5 +1,7 @@
 <?php
 
+namespace Models;
+
 class RotaPontoDeParada extends Model
 {
     private int $id;

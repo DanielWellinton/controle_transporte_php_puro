@@ -1,12 +1,13 @@
 <?php
 
 namespace Services;
+use Repositories\VeiculoRepository;
 
 class VeiculoService
 {
-    private \VeiculoRepository $veiculoRepository;
+    private VeiculoRepository $veiculoRepository;
 
-    public function __construct(\VeiculoRepository $veiculoRepository)
+    public function __construct(VeiculoRepository $veiculoRepository)
     {
         $this->veiculoRepository = $veiculoRepository;
     }

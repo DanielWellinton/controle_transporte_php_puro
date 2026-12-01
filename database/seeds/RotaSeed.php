@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
+use Config\Database;
 use Services\RotaService;
+use Repositories\RotaRepository;
 
 class RotaSeed
 {

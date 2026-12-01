@@ -1,5 +1,7 @@
 <?php
 
+namespace Models;
+
 class Rota extends Model
 {
     private int $id;

@@ -1,5 +1,7 @@
 <?php
 
+namespace Config;
+use PDO, PDOException, Exception;
 class Database
 {
     private static ?PDO $conexao = null;

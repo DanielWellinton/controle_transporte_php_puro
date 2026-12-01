@@ -1,4 +1,9 @@
 <?php
+
+namespace Middleware;
+use Config\Database;
+use Exception;
+
 class RoleMiddleware
 {
     /**

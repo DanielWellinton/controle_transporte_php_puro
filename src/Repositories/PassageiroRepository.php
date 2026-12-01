@@ -1,5 +1,8 @@
 <?php
 
+namespace Repositories;
+use PDO;
+
 class PassageiroRepository
 {
     private PDO $pdo;

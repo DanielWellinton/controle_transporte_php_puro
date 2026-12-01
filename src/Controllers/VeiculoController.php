@@ -1,6 +1,9 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\VeiculoService;
+use Repositories\VeiculoRepository;
 
 class VeiculoController
 {

@@ -1,5 +1,9 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
+use PDO, Exception;
+
 class LeitorQrController
 {
     /**

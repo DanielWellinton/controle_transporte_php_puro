@@ -1,12 +1,13 @@
 <?php
 
 namespace Services;
+use Repositories\RotaRepository;
 
 class RotaService
 {
-    private \RotaRepository $repository;
+    private RotaRepository $repository;
 
-    public function __construct(\RotaRepository $repository)
+    public function __construct(RotaRepository $repository)
     {
         $this->repository = $repository;
     }

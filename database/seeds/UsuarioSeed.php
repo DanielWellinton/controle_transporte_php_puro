@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
+use Config\Database;
 use Services\UsuarioService;
+use Repositories\UsuarioRepository;
 
 class UsuarioSeed
 {
@@ -21,7 +23,7 @@ class UsuarioSeed
                     'email' => 'admin@transporte.com',
                     'senha' => 'password',
                     'senha_confirmation' => 'password',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '1990-01-01',
                 ],
                 'papeis' => [1,2,3]
@@ -33,7 +35,7 @@ class UsuarioSeed
                     'email' => 'joaquim@transporte.com',
                     'senha' => 'joaquim123',
                     'senha_confirmation' => 'joaquim123',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '1970-01-15',
                 ],
                 'papeis' => [2,3]
@@ -45,7 +47,7 @@ class UsuarioSeed
                     'email' => 'maria@transporte.com',
                     'senha' => 'maria123',
                     'senha_confirmation' => 'maria123',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '1980-10-20',
                 ],
                 'papeis' => [2,3]
@@ -57,7 +59,7 @@ class UsuarioSeed
                     'email' => 'maria@gmail.com',
                     'senha' => 'maria123',
                     'senha_confirmation' => 'maria123',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '2000-07-20',
                 ],
                 'papeis' => [3]
@@ -69,7 +71,7 @@ class UsuarioSeed
                     'email' => 'luiz@gmail.com',
                     'senha' => 'luiz123',
                     'senha_confirmation' => 'luiz123',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '2005-11-19',
                 ],
                 'papeis' => [3]
@@ -81,7 +83,7 @@ class UsuarioSeed
                     'email' => 'henrique@gmail.com',
                     'senha' => 'henrique123',
                     'senha_confirmation' => 'henrique123',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '2006-05-07',
                 ],
                 'papeis' => [3]
@@ -93,7 +95,7 @@ class UsuarioSeed
                     'email' => 'daniel@gmail.com',
                     'senha' => 'daniel123',
                     'senha_confirmation' => 'daniel123',
-                    'telefone' => null,
+                    'telefone' => '(01) 9.8765-4321',
                     'data_nascimento' => '2004-01-04',
                 ],
                 'papeis' => [3]

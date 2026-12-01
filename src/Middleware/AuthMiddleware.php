@@ -1,5 +1,6 @@
 <?php
 
+namespace Middleware;
 use Services\JwtService;
 
 class AuthMiddleware

@@ -1,7 +1,10 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\JwtService;
 use Services\AuthService;
+use Repositories\UsuarioRepository;
 
 class AuthController
 {

@@ -1,6 +1,10 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\PortalMotoristaService;
+use Repositories\PortalMotoristaRepository;
+use Traits\Papel;
 
 class PortalMotoristaController
 {
@@ -18,10 +22,17 @@ class PortalMotoristaController
      */
     private function getUsuarioAtual(): array
     {
+        $isAdmin = false;
+        $role = false;
+        $papeisAtivos = $_SESSION['usuario']['papeis'] ?? [];
+        foreach ($papeisAtivos as $papel) {
+            if ($papel->getId() === Papel::ADMIN) $isAdmin = true;
+            if ($papel->getId() === Papel::MOTORISTA) $role = true;
+        }
         return [
             'id' => $_SESSION['usuario']['id'] ?? 0,
-            'is_admin' => in_array('Administrador', $_SESSION['usuario']['papeis'] ?? []),
-            'role' => (in_array('Motorista', $_SESSION['usuario']['papeis'] ?? [])) ? 'motorista' : ''
+            'is_admin' => $isAdmin,
+            'role' => $role
         ];
     }
 

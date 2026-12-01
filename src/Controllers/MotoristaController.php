@@ -1,6 +1,10 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
 use Services\MotoristaService;
+use Repositories\MotoristaRepository;
+
 
 class MotoristaController
 {
@@ -43,7 +47,7 @@ class MotoristaController
             header('Location: /motoristas/create');
             exit;
         } catch (\Exception $e) {
-            $_SESSION['error'] = 'Erro ao cadastrar motorista.';
+            $_SESSION['error'] = 'Erro ao cadastrar motorista. ' . $e->getMessage();
             header('Location: /motoristas/create');
             exit;
         }

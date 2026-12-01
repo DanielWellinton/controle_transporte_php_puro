@@ -1,5 +1,11 @@
 <?php
 
+namespace Repositories;
+
+use PDO;
+use Exception;
+use Models\{Usuario, UsuarioPapeis, Papel};
+
 class UsuarioRepository
 {
     private PDO $pdo;
@@ -12,7 +18,8 @@ class UsuarioRepository
     public function paginate(int $limite = 10, int $pagina = 1, ?string $search = null, ?string $papelId = null): array
     {
         $offset = ($pagina - 1) * $limite;
-        $whereClauses = []; $params = [];
+        $whereClauses = [];
+        $params = [];
 
         if (!empty($search)) {
             $whereClauses[] = "(u.nome LIKE :search OR u.email LIKE :search)";
@@ -53,45 +60,115 @@ class UsuarioRepository
         ];
     }
 
-    public function findById(int $id): ?array
+    public function findById(int $id): ?Usuario
     {
         $sql = "SELECT * FROM usuario WHERE id = :id LIMIT 1";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['id' => $id]);
-        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$usuario) {
+        if (!$row) {
             return null;
         }
 
-        $usuario['papeis'] = $this->getPapeisPorUsuarioId($id);
+        $usuario = Usuario::fromArray($row);
+        $usuario->setUsuarioPapeis($this->getUsuarioPapeisPorUsuarioId((int) $row['id'], true, $usuario));
+
         return $usuario;
     }
 
-    public function findByEmail(string $email): ?array
+    /**
+     * @return Papel[]
+     */
+    public function getPapeisPorUsuarioId(int $usuarioId): array
+    {
+        $sql = "SELECT p.id, p.descricao, p.ativo
+                FROM papel p
+                JOIN usuario_papeis up ON p.id = up.papel_id
+                WHERE up.usuario_id = :usuario_id AND up.ativo = 1";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['usuario_id' => $usuarioId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(
+            static fn(array $row): Papel => Papel::fromArray($row),
+            $rows
+        );
+    }
+
+    public function findByEmail(string $email): ?Usuario
     {
         $sql = "SELECT * FROM usuario WHERE email = :email LIMIT 1";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['email' => $email]);
-        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $usuario ?: null;
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$row) {
+            return null;
+        }
+
+        $usuario = Usuario::fromArray($row);
+        $usuario->setUsuarioPapeis($this->getUsuarioPapeisPorUsuarioId((int) $row['id'], true, $usuario));
+
+        return $usuario;
     }
 
-    public function getPapeisPorUsuarioId(int $usuarioId): array
+    // public function getPapeisPorUsuarioId(int $usuarioId): array
+    // {
+    //     $sql = "SELECT p.* FROM papel p 
+    //             JOIN usuario_papeis up ON p.id = up.papel_id 
+    //             WHERE up.usuario_id = :usuario_id AND up.ativo = 1";
+    //     $stmt = $this->pdo->prepare($sql);
+    //     $stmt->execute(['usuario_id' => $usuarioId]);
+    //     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // }
+
+    /**
+     * @return UsuarioPapeis[]
+     */
+    public function getUsuarioPapeisPorUsuarioId(int $usuarioId, bool $apenasAtivos = true, ?Usuario $usuario = null): array
     {
-        $sql = "SELECT p.* FROM papel p 
-                JOIN usuario_papeis up ON p.id = up.papel_id 
-                WHERE up.usuario_id = :usuario_id AND up.ativo = 1";
+        $sql = "SELECT
+                up.id,
+                up.usuario_id,
+                up.papel_id,
+                up.data_hora_inicio,
+                up.data_hora_fim,
+                up.ativo,
+                p.descricao AS papel_descricao,
+                p.ativo AS papel_ativo
+            FROM usuario_papeis up
+            INNER JOIN papel p ON p.id = up.papel_id
+            WHERE up.usuario_id = :usuario_id";
+
+        if ($apenasAtivos) {
+            $sql .= " AND up.ativo = 1";
+        }
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['usuario_id' => $usuarioId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    public function getAllPapeisAtivos(): array
-    {
-        $sql = "SELECT * FROM papel WHERE ativo = 1";
-        $stmt = $this->pdo->query($sql);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $vinculos = [];
+        foreach ($rows as $row) {
+            $papel = Papel::fromArray([
+                'id' => $row['papel_id'] ?? null,
+                'descricao' => $row['papel_descricao'] ?? '',
+                'ativo' => $row['papel_ativo'] ?? true,
+            ]);
+
+            $vinculos[] = UsuarioPapeis::fromArray([
+                'id'               => $row['id'] ?? null,
+                'usuario_id'       => $row['usuario_id'] ?? $usuarioId,
+                'usuario'          => $usuario,
+                'data_hora_inicio' => $row['data_hora_inicio'] ?? null,
+                'data_hora_fim'    => $row['data_hora_fim'] ?? null,
+                'ativo'            => $row['ativo'] ?? true,
+                'papel'            => $papel,
+            ]);
+        }
+
+        return $vinculos;
     }
 
     public function create(array $dados, array $papeisIds = []): bool
@@ -172,9 +249,26 @@ class UsuarioRepository
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute($params);
 
-            // Sincronização de papéis na tabela pivot
             $papeisAtuais = $this->getPapeisPorUsuarioId($id);
-            $papeisAtuaisIds = array_column($papeisAtuais, 'id');
+
+            $papeisAtuaisIds = array_values(array_filter(array_map(
+                static function ($item): ?int {
+                    if (is_object($item)) {
+                        // Se for UsuarioPapeis com getPapel():
+                        if (method_exists($item, 'getPapel') && $item->getPapel() !== null) {
+                            return $item->getPapel()->getId();
+                        }
+                        // Se já for Papel direto:
+                        if (method_exists($item, 'getId')) {
+                            return $item->getId();
+                        }
+                    }
+                    return null;
+                },
+                $papeisAtuais
+            ), static fn(?int $v): bool => $v !== null));
+
+            $papeisIds = array_values(array_unique(array_map('intval', $papeisIds)));
 
             $removerIds = array_diff($papeisAtuaisIds, $papeisIds);
             if (!empty($removerIds)) {

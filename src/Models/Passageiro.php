@@ -1,5 +1,9 @@
 <?php
 
+namespace Models;
+use DateTime;
+use Models\Viagem;
+
 class Passageiro extends Model
 {
     private int $id;

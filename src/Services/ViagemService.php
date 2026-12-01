@@ -1,12 +1,13 @@
 <?php
 
 namespace Services;
+use Repositories\ViagemRepository;
 
 class ViagemService
 {
-    private \ViagemRepository $repository;
+    private ViagemRepository $repository;
 
-    public function __construct(\ViagemRepository $repository)
+    public function __construct(ViagemRepository $repository)
     {
         $this->repository = $repository;
     }

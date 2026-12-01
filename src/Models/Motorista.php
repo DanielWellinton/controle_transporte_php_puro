@@ -1,5 +1,7 @@
 <?php
 
+namespace Models;
+use DateTime;
 class Motorista extends Model
 {
     private int $id;

@@ -1,16 +1,22 @@
 <?php
 
+namespace Controllers;
+use Config\Database;
+use Repositories\PapelRepository;
 use Services\UsuarioService;
+use Repositories\UsuarioRepository;
 
 class UsuarioController
 {
     private UsuarioService $usuarioService;
     private UsuarioRepository $usuarioRepository;
+    private PapelRepository $papelRepository;
 
     public function __construct()
     {
         $pdo = Database::conectar();
         $this->usuarioRepository = new UsuarioRepository($pdo);
+        $this->papelRepository = new PapelRepository($pdo);
         $this->usuarioService = new UsuarioService($this->usuarioRepository);
     }
 
@@ -21,7 +27,7 @@ class UsuarioController
         $pagina = isset($_GET['page']) ? (int) $_GET['page'] : 1;
 
         $resultado = $this->usuarioService->listarPaginado($search, $papelId, $pagina, 10);
-        $papeis = $this->usuarioService->listarPapeisAtivos();
+        $papeis = $this->papelRepository->findAllAtivos();
 
         view('usuarios.index', [
             'usuarios' => $resultado,
@@ -31,7 +37,7 @@ class UsuarioController
 
     public function create(): void
     {
-        $papeis = $this->usuarioService->listarPapeisAtivos();
+        $papeis = $this->papelRepository->findAllAtivos();
         view('usuarios.create', ['papeis' => $papeis]);
     }
 
@@ -64,13 +70,15 @@ class UsuarioController
             exit;
         }
 
-        $papeis = $this->usuarioService->listarPapeisAtivos();
-        $papeisUsuario = array_column($usuario['papeis'], 'id');
-
+        $papeis = $this->papelRepository->findAllAtivos();
+        $papeisUsuarioIds = array_map(
+            static fn($item) => is_object($item) ? $item->getId() : ($item['id'] ?? null),
+            $usuario->getPapeisAtivos()
+        );
         view('usuarios.edit', [
             'usuario' => $usuario,
             'papeis' => $papeis,
-            'papeisUsuario' => $papeisUsuario
+            'papeisUsuario' => $papeisUsuarioIds
         ]);
     }
 
